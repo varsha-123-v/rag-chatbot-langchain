@@ -163,7 +163,7 @@ def load_documents_from_directory(
 
 
 if __name__ == "__main__":
-    loaded_docs = load_documents_from_directory("data", max_pages_per_pdf=2)
+    loaded_docs = load_documents_from_directory("data", max_pages_per_pdf=None)
     print(f"\nTotal Document objects loaded: {len(loaded_docs)}")
 
     for doc in loaded_docs[:3]:

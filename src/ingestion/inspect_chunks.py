@@ -4,8 +4,8 @@ from src.ingestion.splitter import split_documents
 
 
 def main() -> None:
-    print("Loading PDFs from 'data/' (first 2 pages per PDF for fast preview)...")
-    docs = load_documents_from_directory("data", max_pages_per_pdf=2)
+    print("Loading ALL pages of all documents from 'data/'...")
+    docs = load_documents_from_directory("data", max_pages_per_pdf=None)
     chunks = split_documents(docs, chunk_size=1000, chunk_overlap=200)
 
     print(f"\nTotal pages loaded: {len(docs)}")

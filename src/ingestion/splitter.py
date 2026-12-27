@@ -33,7 +33,7 @@ def split_documents(
 if __name__ == "__main__":
     from src.ingestion.loader import load_documents_from_directory
 
-    docs = load_documents_from_directory("data", max_pages_per_pdf=2)
+    docs = load_documents_from_directory("data", max_pages_per_pdf=None)
     print(f"\nLoaded {len(docs)} page-level Document(s).")
 
     # Experiment with different chunk sizes and compare!
