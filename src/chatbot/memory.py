@@ -96,7 +96,11 @@ class ConversationalRAGChatbot:
         )
 
         answer = result["answer"]
-        sources = extract_sources(result["context"])
+        # Do not attach misleading source cards when the LLM honestly found no answer
+        if "could not find this information" in answer.lower():
+            sources = []
+        else:
+            sources = extract_sources(result["context"])
         self.history_store.add_exchange(session_id, question, answer)
 
         return {
@@ -121,6 +125,7 @@ if __name__ == "__main__":
         embeddings=embeddings,
         search_type=config.RETRIEVER_SEARCH_TYPE,
         k=config.RETRIEVER_K,
+        score_threshold=config.RETRIEVER_SCORE_THRESHOLD,
     )
     llm = get_chat_model(temperature=0.0)
     bot = ConversationalRAGChatbot(retriever=retriever, llm=llm)

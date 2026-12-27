@@ -247,6 +247,7 @@ def chat(request: ChatRequest):
         embeddings=app.state.embeddings,
         search_type=config.RETRIEVER_SEARCH_TYPE,
         k=k,
+        score_threshold=config.RETRIEVER_SCORE_THRESHOLD,
         file_name_filter=request.file_name_filter,
         collection_name=config.QDRANT_COLLECTION_NAME,
         client=app.state.qdrant_client,

@@ -153,7 +153,8 @@ if __name__ == "__main__":
     from src.ingestion.loader import load_documents_from_directory
     from src.ingestion.splitter import split_documents
 
-    docs = load_documents_from_directory(config.DATA_DIR, max_pages_per_pdf=2)
+    # Index ALL pages from every supported document in data/
+    docs = load_documents_from_directory(config.DATA_DIR, max_pages_per_pdf=None)
     chunks = split_documents(docs, chunk_size=config.CHUNK_SIZE, chunk_overlap=config.CHUNK_OVERLAP)
     print(f"Prepared {len(chunks)} chunk(s) for Qdrant.")
 

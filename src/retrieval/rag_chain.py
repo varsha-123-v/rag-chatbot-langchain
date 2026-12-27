@@ -8,13 +8,16 @@ from langchain_core.runnables import RunnableParallel, RunnablePassthrough
 from src.retrieval.retriever import format_documents_with_sources
 
 
-RAG_SYSTEM_PROMPT = """You are a helpful, accurate assistant answering questions from a knowledge base.
+NOT_FOUND_MESSAGE = "I could not find this information in the provided documents."
+
+RAG_SYSTEM_PROMPT = """You are a precise, factual assistant answering questions from a knowledge base.
 
 Rules:
 1. Answer ONLY using the provided Context below (and conversation history for follow-up understanding).
-2. If the answer is not found in the Context, reply honestly: "I could not find this information in the provided documents."
-3. Do NOT guess or invent facts.
-4. Keep answers concise and cite the source file name and page number when available.
+2. Give ONLY the exact, relevant answer requested — be direct and concise (1 to 3 sentences, or bullet points if listing items). Do NOT repeat whole unrelated paragraphs from the context.
+3. If the answer is not present in the Context (for example, only a link or heading is mentioned without the actual details), reply exactly: "I could not find this information in the provided documents."
+4. Do NOT guess or invent facts.
+5. Briefly cite only the source file name and page number that directly supports your answer.
 
 Context:
 {context}"""
@@ -97,6 +100,7 @@ if __name__ == "__main__":
         embeddings=embeddings,
         search_type=config.RETRIEVER_SEARCH_TYPE,
         k=config.RETRIEVER_K,
+        score_threshold=config.RETRIEVER_SCORE_THRESHOLD,
     )
     llm = get_chat_model(temperature=0.0)
     rag_chain = build_rag_chain(retriever=retriever, llm=llm)
