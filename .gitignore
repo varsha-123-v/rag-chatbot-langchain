@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Virtual environment
+.venv/
+venv/
+
+# Environment variables
+.env
+.env.*
+
+# IDE
+.vscode/
+.idea/
+
+# Testing
+.pytest_cache/
+.coverage
+
+# Local databases and generated files
+.qdrant/
+.cache/
+
+# Local documents (keep folder via .gitkeep)
+data/*
+!data/.gitkeep
