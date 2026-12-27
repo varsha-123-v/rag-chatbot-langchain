@@ -1,22 +1,50 @@
 import math
 import os
 from dotenv import load_dotenv
-from langchain_openai import OpenAIEmbeddings
+from langchain_core.embeddings import Embeddings
 
 load_dotenv()
 
-DEFAULT_EMBEDDING_MODEL = "text-embedding-3-small"
+DEFAULT_LOCAL_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+DEFAULT_OPENAI_MODEL = "text-embedding-3-small"
 
 
-def get_embedding_model(model: str = DEFAULT_EMBEDDING_MODEL) -> OpenAIEmbeddings:
-    """Create and return an OpenAI embeddings model instance."""
-    api_key = os.getenv("OPENAI_API_KEY")
-    if not api_key:
-        raise EnvironmentError(
-            "OPENAI_API_KEY is missing. Add it to your .env file before running embeddings."
+def get_embedding_model(
+    provider: str | None = None,
+    model: str | None = None,
+) -> Embeddings:
+    """Create and return a LangChain Embeddings model instance.
+
+    Set EMBEDDING_PROVIDER in .env to:
+      - "local"  (default, free & offline via HuggingFaceEmbeddings, 384 dims)
+      - "openai" (paid API via OpenAIEmbeddings, 1536 dims)
+    """
+    selected_provider = (provider or os.getenv("EMBEDDING_PROVIDER", "local")).strip().lower()
+
+    if selected_provider == "local":
+        from langchain_huggingface import HuggingFaceEmbeddings
+
+        model_name = model or DEFAULT_LOCAL_MODEL
+        return HuggingFaceEmbeddings(
+            model_name=model_name,
+            model_kwargs={"device": "cpu"},
+            encode_kwargs={"normalize_embeddings": True},
         )
 
-    return OpenAIEmbeddings(model=model)
+    if selected_provider == "openai":
+        from langchain_openai import OpenAIEmbeddings
+
+        api_key = os.getenv("OPENAI_API_KEY")
+        if not api_key:
+            raise EnvironmentError(
+                "OPENAI_API_KEY is missing. Add it to your .env file before using OpenAI embeddings."
+            )
+        model_name = model or DEFAULT_OPENAI_MODEL
+        return OpenAIEmbeddings(model=model_name)
+
+    raise ValueError(
+        f"Unsupported EMBEDDING_PROVIDER '{selected_provider}'. Use 'local' or 'openai'."
+    )
 
 
 def cosine_similarity(vec_a: list[float], vec_b: list[float]) -> float:

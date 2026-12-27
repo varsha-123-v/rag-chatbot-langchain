@@ -1,0 +1,11 @@
+.venv/
+.env
+.env.*
+.git/
+.cache/
+.qdrant/
+__pycache__/
+*.py[cod]
+data/*
+!data/.gitkeep
+tests/
